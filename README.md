@@ -23,7 +23,7 @@ The primary tag is the bare Postgres major. Every image builds on Debian 13 (tri
 | `14` | 14 | Debian 13 (trixie) | 0.8.3 |
 | `13` | 13 | Debian 13 (trixie) | 0.8.3 |
 
-Each major also publishes a version-pinned tag if you want to lock the exact pgvector build, for example `17-pgvector0.8.3`. All tags build from the same [Dockerfile](https://github.com/TheBoroer/docker-pgautoupgrade/blob/main/Dockerfile).
+All tags build from the same [Dockerfile](https://github.com/TheBoroer/docker-pgautoupgrade/blob/main/Dockerfile).
 
 ```bash
 docker pull boro/pgautoupgrade:17

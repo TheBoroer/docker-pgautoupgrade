@@ -38,14 +38,6 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Derive tags
-        id: tags
-        run: |
-          ver="${PGVECTOR_REF#v}"
-          # Primary tag is the bare major (:17); pinned tag adds the pgvector version.
-          echo "main=${IMAGE}:${{ matrix.pg_major }}" >> "$GITHUB_OUTPUT"
-          echo "pinned=${IMAGE}:${{ matrix.pg_major }}-pgvector${ver}" >> "$GITHUB_OUTPUT"
-
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
@@ -55,8 +47,7 @@ jobs:
           build-args: |
             PGAUTO_TAG=${{ matrix.pg_major }}-${{ env.VARIANT }}
             PGVECTOR_REF=${{ env.PGVECTOR_REF }}
-          tags: |
-            ${{ steps.tags.outputs.main }}
-            ${{ steps.tags.outputs.pinned }}
+          # Published tag is the bare Postgres major (:17).
+          tags: ${{ env.IMAGE }}:${{ matrix.pg_major }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

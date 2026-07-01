@@ -12,27 +12,23 @@ VARIANT      ?= trixie
 PGVECTOR_REF ?= v0.8.3
 PLATFORMS    ?= linux/amd64,linux/arm64
 
-# Strip the leading "v" from the pgvector ref for the tag suffix.
-PGVECTOR_VER := $(patsubst v%,%,$(PGVECTOR_REF))
-
 # Base pgautoupgrade image to build FROM (<major>-<variant>).
 PGAUTO_TAG   := $(PG_MAJOR)-$(VARIANT)
 
-# Primary tag is the bare major (:17); pinned tag adds the pgvector version.
+# Published tag is the bare Postgres major (:17).
 TAG_MAIN     := $(IMAGE):$(PG_MAJOR)
-TAG_PINNED   := $(IMAGE):$(PG_MAJOR)-pgvector$(PGVECTOR_VER)
 
 BUILD_ARGS := --build-arg PGAUTO_TAG=$(PGAUTO_TAG) --build-arg PGVECTOR_REF=$(PGVECTOR_REF)
 
 .PHONY: build push test print-tags
 
 build:
-	docker build $(BUILD_ARGS) -t $(TAG_MAIN) -t $(TAG_PINNED) .
+	docker build $(BUILD_ARGS) -t $(TAG_MAIN) .
 
 push:
 	docker buildx build $(BUILD_ARGS) \
 		--platform $(PLATFORMS) \
-		-t $(TAG_MAIN) -t $(TAG_PINNED) \
+		-t $(TAG_MAIN) \
 		--push .
 
 test: build
@@ -41,4 +37,3 @@ test: build
 
 print-tags:
 	@echo $(TAG_MAIN)
-	@echo $(TAG_PINNED)
