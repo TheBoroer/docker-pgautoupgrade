@@ -1,0 +1,25 @@
+# Local build + smoke test for boro/pgautoupgrade.
+#   docker compose build
+#   docker compose up
+# Point the volume at a copy of a real PG 15 data dir to exercise the upgrade.
+
+services:
+  db:
+    build:
+      context: .
+      args:
+        PGAUTO_TAG: 17-trixie
+        PGVECTOR_REF: v0.8.3
+    image: boro/pgautoupgrade:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+      # PGAUTO_ONESHOT: "yes"   # upgrade then exit, do not serve
+      # PGAUTO_REINDEX: "no"    # skip post-upgrade reindex
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
